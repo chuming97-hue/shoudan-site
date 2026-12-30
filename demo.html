@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>零漏單收單系統｜示範板（假資料）｜守單科技</title>
+<meta name="robots" content="noindex" />
+<style>
+  :root{
+    --brand:#0F3460;
+    --brand-dark:#0a2444;
+    --brand-tint:#eaf1f8;
+    --ink:#1b2b3d;
+    --muted:#5a6b7d;
+    --line:#e3eaf1;
+    --bg:#f2f5f9;
+    --card:#ffffff;
+    --red:#d92d20;
+    --red-bg:#fee4e2;
+    --amber:#b54708;
+    --amber-bg:#fef0c7;
+    --green:#067647;
+    --green-bg:#d1fadf;
+    --radius:14px;
+    --shadow:0 6px 18px rgba(15,52,96,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+  a{color:inherit;text-decoration:none}
+
+  /* top bar */
+  .topbar{background:var(--brand-dark);color:#fff}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px}
+  .brand .logo{width:32px;height:32px;border-radius:8px;background:#fff;color:var(--brand-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+  .badge-demo{
+    display:inline-flex;align-items:center;gap:7px;background:#f79009;color:#1f1203;
+    font-weight:800;font-size:13px;padding:6px 13px;border-radius:999px;letter-spacing:.03em;
+  }
+  .readonly{font-size:13px;color:#b8c9db}
+  .readonly b{color:#fff}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px auto 24px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+  .stat .k{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.03em}
+  .stat .v{font-size:34px;font-weight:800;color:var(--brand-dark);line-height:1.2}
+  .stat .v.warn{color:var(--red)} .stat .v.rev{color:var(--amber)}
+  @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:20px;font-size:13px;color:var(--muted)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .dot.red{background:var(--red)} .dot.amber{background:#f79009} .dot.green{background:var(--green)}
+
+  /* board */
+  .board{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
+  .col{flex:0 0 290px;background:var(--brand-tint);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-height:120px}
+  .col-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 12px}
+  .col-head .t{font-weight:800;font-size:15px;color:var(--brand-dark);display:flex;align-items:center;gap:8px}
+  .col-head .t .stage-tag{font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:6px}
+  .col-head .cnt{background:#fff;border:1px solid var(--line);color:var(--brand-dark);font-weight:700;font-size:13px;padding:2px 10px;border-radius:999px}
+  .stage-NEW .stage-tag{background:#fff;color:#175cd3}
+  .stage-CONTACTED .stage-tag{background:#fff;color:#363f72}
+  .stage-DISPATCHED .stage-tag{background:#fff;color:#7a5af8}
+  .stage-SCHEDULED .stage-tag{background:#fff;color:var(--green)}
+  .cards{display:flex;flex-direction:column;gap:12px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 2px 6px rgba(15,52,96,.05)}
+  .card.overdue{border-left:4px solid var(--red)}
+  .card.review{border-left:4px solid #f79009}
+  .card.overdue.review{border-left:4px solid var(--red)}
+  .card .top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .card .name{font-weight:800;font-size:15px;color:var(--brand-dark)}
+  .card .shop{font-size:12px;color:var(--muted)}
+  .card .row{font-size:13.5px;color:var(--ink);margin-bottom:5px;display:flex;gap:6px}
+  .card .row .lab{color:var(--muted);flex:0 0 auto}
+  .card .work{font-weight:700;font-size:14px;color:var(--brand);margin:8px 0;padding:8px 10px;background:var(--brand-tint);border-radius:8px}
+  .flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .flag{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .flag.red{background:var(--red-bg);color:var(--red)}
+  .flag.amber{background:var(--amber-bg);color:var(--amber)}
+  .flag.green{background:var(--green-bg);color:var(--green)}
+  .flag.grey{background:#eef2f6;color:var(--muted)}
+  .card .meta{font-size:12px;color:var(--muted);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+
+  /* review section */
+  .review-sec{margin:34px 0 10px}
+  .review-sec h2{font-size:20px;color:var(--brand-dark);margin-bottom:4px}
+  .review-sec .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .rcard{background:var(--card);border:1px solid #fedf89;border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+  .rcard .rc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+  .rcard .rc-id{font-weight:800;font-size:14px;color:var(--brand-dark)}
+  .rcard .src{font-size:11.5px;font-weight:800;background:var(--brand-tint);color:var(--brand);padding:3px 9px;border-radius:999px}
+  .rcard .conf{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .rcard .conf b{color:var(--amber)}
+  .rcard .pending{background:var(--amber-bg);color:var(--amber);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:700;margin-bottom:12px}
+  .rcard .actions{display:flex;gap:8px}
+  .rbtn{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s ease}
+  .rbtn.ok{color:var(--green);border-color:#a6f4c5}
+  .rbtn.ok:hover{background:var(--green-bg)}
+  .rbtn.fix{color:var(--brand);border-color:var(--brand-tint-2,#c6d8e8)}
+  .rcard.done{opacity:.55;border-color:var(--line)}
+  .rcard.done .actions{display:none}
+  .rcard .done-tag{display:none;font-weight:800;color:var(--green);font-size:13px}
+  .rcard.done .done-tag{display:block}
+
+  .footnote{margin:26px 0 40px;font-size:12.5px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="logo">守</span> 零漏單收單系統</div>
+    <span class="badge-demo">⚠ 示範板（假資料）</span>
+    <span class="readonly"><b>只讀模式</b> · 唔會代覆客 · 唔發已讀藍剔</span>
+    <a href="index.html" style="color:#fff;font-weight:700;font-size:13px;border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:8px;">← 返回產品導讀</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- 統計卡 -->
+  <div class="stats" id="stats"></div>
+
+  <div class="legend">
+    <span><span class="dot red"></span>超時（未覆客／未派單／未安排）</span>
+    <span><span class="dot amber"></span>需覆核</span>
+    <span><span class="dot green"></span>正常</span>
+    <span>超時規則：新單 ≥ 24h · 已聯客 ≥ 12h · 已派師傅 ≥ 6h</span>
+  </div>
+
+  <!-- 4 步看板 -->
+  <div class="board" id="board"></div>
+
+  <!-- 誤判快查 -->
+  <div class="review-sec">
+    <h2>誤判快查</h2>
+    <p class="sub">AI 唔確定嘅圖片／資料會放喺度等你「一撳救返」，認錯都唔會漏單。（示範：撳掣只係模擬處理）</p>
+    <div class="review-grid" id="review"></div>
+  </div>
+
+  <p class="footnote">本示範板全部使用假資料，僅供展示「零漏單收單系統」嘅界面同流程，並無任何真實客戶或訂單資料。</p>
+</div>
+
+<script type="application/json" id="demo-data">
+[
+  {
+    "id": "DEMO-001",
+    "shop_label": "示範舖家 A",
+    "order_no": "DEMO-260101-01",
+    "phone": "91234567",
+    "contact_name": "陳大文",
+    "address": "九龍灣示範街 1 號 8 樓 A 室",
+    "work_item": "更換門鎖",
+    "available_install_date": "待定",
+    "stage": "NEW",
+    "age_hours": 3.2,
+    "source_type": "image",
+    "confidence": 0.97,
+    "verified_by_human": true,
+    "needs_review": false,
+    "missing_fields": [],
+    "notes": ""
+  },
+  {
+    "id": "DEMO-002",
+    "shop_label": "示範舖家 B",
+    "order_no": "DEMO-260102-02",
+    "phone": "92345678",
+    "contact_name": "李小姐",
+    "address": "觀塘示範路 2 號 3 樓 B 室",
+    "work_item": "冷氣維修",
+    "available_install_date": "本週內",
+    "stage": "NEW",
+    "age_hours": 0.4,
+    "source_type": "image",
+    "confidence": 0.95,
+    "verified_by_human": false,
+    "needs_review": false,
+    "missing_fields": [],
+    "notes": ""
+  },
+  {
+    "id": "DEMO-003",
+    "shop_label": "示範舖家 C",
+    "order_no": "DEMO-260103-03",
+    "phone": "93456789",
+    "contact_name": "張先生",
+    "address": "旺角示範道 3 號 5 樓 C 室",
+    "work_item": "水電檢查",
+    "available_install_date": "3 月上旬",
+    "stage": "NEW",
+    "age_hours": 1.2,
+    "source_type": "handwritten",
+    "confidence": 0.68,
+    "verified_by_human": false,
+    "needs_review": true,
+    "missing_fields": ["地址", "工作項目"],
+    "is_handwritten": true,
+    "notes": "手寫單，字跡模糊需人工覆核"
+  },
+  {
+    "id": "DEMO-004",
+    "shop_label": "示範舖家 A",
+    "order_no": "DEMO-260104-04",
+    "phone": "94567890",
+    "contact_name": "黃太",
+    "address": "沙田示範邨 4 座 12 樓 D 室",
+    "work_item": "訂造傢俬",
+    "available_install_date": "下週",
+    "stage": "NEW",
+    "age_hours": 1.0,
+    "source_type": "text",
+    "confidence": 1.0,
+    "verified_by_human": true,
+    "needs_review": false,
+    "missing_fields": [],
+    "notes": "純文字單，已核對"
+  },
+  {
+    "id": "DEMO-005",
+    "shop_label": "示範舖家 B",
+    "order_no": "DEMO-260105-05",
+    "phone": "95678901",
+    "contact_name": "何小姐",
+    "address": "荃灣示範街 5 號 6 樓 E 室",
+    "work_item": "木門安裝",
+    "available_install_date": "2 月第 2 週",
+    "stage": "CONTACTED",
+    "age_hours": 26.0,
+    "source_type": "pdf",
+    "confidence": 0.99,
+    "verified_by_human": true,
+    "needs_review": false,
+    "missing_fields": [],
+    "notes": "已聯客，仍未派師傅"
+  },
+  {
+    "id": "DEMO-006",
+    "shop_label": "示範舖家 C",
+    "order_no": "DEMO-260106-06",
+    "phone": "96789012",
+    "contact_name": "王生",
+    "address": "元朗示範路 6 號 2 樓 F 室",
+    "work_item": "電子門鎖更換",
+    "available_install_date": "待定",
+    "stage": "CONTACTED",
+    "age_hours": 5.0,
+    "source_type": "image",
+    "confidence": 0.94,
+    "verified_by_human": false,
+    "needs_review": false,
+    "missing_fields": [],
+    "notes": "待處理圖片（未核對原圖）"
+  },
+  {
+    "id": "DEMO-007",
+    "shop_label": "示範舖家 A",
+    "order_no": "DEMO-260107-07",
+    "phone": "97890123",
+    "contact_name": "林女士",
+    "address": "屯門示範街 7 號 9 樓 G 室",
+    "work_item": "天花燈安裝",
+    "available_install_date": "下星期",
+    "stage": "CONTACTED",
+    "age_hours": 3.0,
+    "source_type": "image",
+    "confidence": 0.96,
+    "verified_by_human": true,
+    "needs_review": false,
+    "missing_fields": [],
+    "notes": "已聯客，正常跟進中"
+  },
+  {
+    "id": "DEMO-008",
+    "shop_label": "示範舖家 B",
+    "order_no": "DEMO-260108-08",
+    "phone": "98901234",
+    "contact_name": "劉先生",
+    "address": "大埔示範道 8 號 4 樓 H 室",
+    "work_item": "水喉維修",
+    "available_install_date": "待覆實",
+    "stage": "DISPATCHED",
+    "age_hours": 6.0,
+    "source_type": "image",
+    "confidence": 0.95,
+    "verified_by_human": true,
+    "needs_review": false,
+    "missing_fields": [],
+    "technician_name": "示範師傅甲",
+    "confirmed_install_time": "2027-01-05 14:00",
+    "notes": "已派師傅，舖家群未覆「已安排」"
+  },
+  {
+    "id": "DEMO-009",
+    "shop_label": "示範舖家 C",
+    "order_no": "DEMO-260109-09",
+    "phone": "99012345",
+    "contact_name": "陳小姐",
+    "address": "上水示範街 9 號 7 樓 J 室",
+    "work_item": "油漆翻新",
+    "available_install_date": "待覆實",
+    "stage": "DISPATCHED",
+    "age_hours": 2.5,
+    "source_type": "image",
+    "confidence": 0.97,
+    "verified_by_human": true,
+    "needs_review": false,
+    "missing_fields": [],
+    "technician_name": "示範師傅乙",
+    "confirmed_install_time": "2027-01-06 10:00",
+    "notes": "已派師傅，正常"
+  },
+  {
+    "id": "DEMO-010",
+    "shop_label": "示範舖家 A",
+    "order_no": "DEMO-260110-10",
+    "phone": "90123456",
+    "contact_name": "周太",
+    "address": "銅鑼灣示範道 10 號 11 樓 K 室",
+    "work_item": "防盜門安裝",
+    "available_install_date": "待覆實",
+    "stage": "DISPATCHED",
+    "age_hours": 4.0,
+    "source_type": "pdf",
+    "confidence": 0.9,
+    "verified_by_human": true,
+    "needs_review": true,
+    "missing_fields": ["留期"],
+    "technician_name": "示範師傅甲",
+    "confirmed_install_time": "2027-01-05 16:00",
+    "notes": "缺留期，需人工覆核"
+  },
+  {
+    "id": "DEMO-011",
+    "shop_label": "示範舖家 B",
+    "order_no": "DEMO-260111-11",
+    "phone": "91234568",
+    "contact_name": "吳生",
+    "address": "尖沙咀示範街 11 號 15 樓 L 室",
+    "work_item": "窗框維修",
+    "available_install_date": "2026-12-28",
+    "stage": "SCHEDULED",
+    "age_hours": 50.0,
+    "source_type": "image",
+    "confidence": 0.98,
+    "verified_by_human": true,
+    "needs_review": false,
+    "missing_fields": [],
+    "technician_name": "示範師傅乙",
+    "confirmed_install_time": "2026-12-28 14:00",
+    "has_door_photos": true,
+    "notes": "4 步已完成"
+  },
+  {
+    "id": "DEMO-012",
+    "shop_label": "示範舖家 C",
+    "order_no": "DEMO-260112-12",
+    "phone": "92345679",
+    "contact_name": "鄭小姐",
+    "address": "深水埗示範路 12 號 18 樓 M 室",
+    "work_item": "地板翻新",
+    "available_install_date": "2026-12-29",
+    "stage": "SCHEDULED",
+    "age_hours": 40.0,
+    "source_type": "image",
+    "confidence": 0.96,
+    "verified_by_human": true,
+    "needs_review": false,
+    "missing_fields": [],
+    "technician_name": "示範師傅甲",
+    "confirmed_install_time": "2026-12-29 11:00",
+    "has_door_photos": true,
+    "notes": "4 步已完成"
+  }
+]
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var STAGES = [
+    { key: 'NEW', zh: '新單', tag: 'NEW' },
+    { key: 'CONTACTED', zh: '已聯客', tag: 'CONTACTED' },
+    { key: 'DISPATCHED', zh: '已派師傅', tag: 'DISPATCHED' },
+    { key: 'SCHEDULED', zh: '已安排', tag: 'SCHEDULED' }
+  ];
+
+  // 超時規則（小時）
+  var SLA = { NEW: 24, CONTACTED: 12, DISPATCHED: 6, SCHEDULED: Infinity };
+
+  var SRC_LABEL = {
+    image: '圖片', pdf: 'PDF', handwritten: '手寫單', text: '文字單'
+  };
+
+  var data;
+  try {
+    data = JSON.parse(document.getElementById('demo-data').textContent);
+  } catch (e) {
+    data = [];
+    document.getElementById('board').innerHTML = '<p style="color:#d92d20;font-weight:700">假資料 JSON 載入失敗。</p>';
+  }
+
+  function isOverdue(o) {
+    var limit = SLA[o.stage];
+    if (limit === undefined || limit === Infinity) { return false; }
+    return o.age_hours >= limit;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function fmtHours(h) {
+    if (h < 1) { return Math.round(h * 60) + ' 分鐘'; }
+    if (h < 24) { return (Math.round(h * 10) / 10) + ' 小時'; }
+    var d = Math.floor(h / 24);
+    return d + ' 日 ' + (Math.round(h % 24)) + ' 小時';
+  }
+
+  function renderStats() {
+    var total = data.length;
+    var overdue = data.filter(isOverdue).length;
+    var review = data.filter(function (o) { return o.needs_review; }).length;
+    var today = data.filter(function (o) { return o.age_hours <= 24; }).length;
+    document.getElementById('stats').innerHTML =
+      '<div class="stat"><div class="k">總單數</div><div class="v">' + total + '</div></div>' +
+      '<div class="stat"><div class="k">超時數</div><div class="v warn">' + overdue + '</div></div>' +
+      '<div class="stat"><div class="k">待覆核</div><div class="v rev">' + review + '</div></div>' +
+      '<div class="stat"><div class="k">今日新單（24h 內）</div><div class="v">' + today + '</div></div>';
+  }
+
+  function flags(o) {
+    var f = '';
+    if (isOverdue(o)) { f += '<span class="flag red">超時</span>'; }
+    if (o.needs_review) { f += '<span class="flag amber">需覆核</span>'; }
+    if (!o.needs_review && !isOverdue(o)) { f += '<span class="flag green">正常</span>'; }
+    return f;
+  }
+
+  function cardHTML(o) {
+    var cls = 'card';
+    if (isOverdue(o) && o.needs_review) { cls += ' overdue review'; }
+    else if (isOverdue(o)) { cls += ' overdue'; }
+    else if (o.needs_review) { cls += ' review'; }
+
+    var meta = '<div class="meta">單號：' + esc(o.order_no) + ' · 已跟 ' + esc(fmtHours(o.age_hours)) + '</div>';
+
+    var tech = '';
+    if (o.technician_name) {
+      tech = '<div class="row"><span class="lab">師傅：</span><span>' + esc(o.technician_name) + '</span></div>';
+    }
+
+    var time = '';
+    if (o.confirmed_install_time) {
+      time = '<div class="row"><span class="lab">安裝：</span><span>' + esc(o.confirmed_install_time) + '</span></div>';
+    }
+
+    var notes = '';
+    if (o.notes) {
+      notes = '<div class="meta">' + esc(o.notes) + '</div>';
+    }
+
+    return '<div class="' + cls + '">' +
+      '<div class="top"><div><div class="name">' + esc(o.contact_name) + '</div>' +
+      '<div class="shop">' + esc(o.shop_label) + ' · ' + esc(SRC_LABEL[o.source_type] || o.source_type) + '</div></div>' +
+      '</div>' +
+      '<div class="row"><span class="lab">電話：</span><span>' + esc(o.phone) + '</span></div>' +
+      '<div class="row"><span class="lab">地址：</span><span>' + esc(o.address) + '</span></div>' +
+      '<div class="work">工作項目：' + esc(o.work_item) + '</div>' +
+      '<div class="row"><span class="lab">可安裝：</span><span>' + esc(o.available_install_date) + '</span></div>' +
+      tech + time +
+      '<div class="flags">' + flags(o) + '</div>' +
+      meta + notes +
+      '</div>';
+  }
+
+  function renderBoard() {
+    var html = '';
+    STAGES.forEach(function (s) {
+      var list = data.filter(function (o) { return o.stage === s.key; });
+      var cards = list.map(cardHTML).join('');
+      html +=
+        '<div class="col stage-' + s.key + '">' +
+        '<div class="col-head">' +
+        '<span class="t">' + s.zh + '<span class="stage-tag">' + s.tag + '</span></span>' +
+        '<span class="cnt">' + list.length + '</span>' +
+        '</div>' +
+        '<div class="cards">' + cards + '</div>' +
+        '</div>';
+    });
+    document.getElementById('board').innerHTML = html;
+  }
+
+  function reviewList() {
+    return data.filter(function (o) {
+      return o.needs_review || (o.source_type === 'image' && !o.verified_by_human);
+    });
+  }
+
+  function renderReview() {
+    var list = reviewList();
+    var html = list.map(function (o) {
+      var pending;
+      if (o.missing_fields && o.missing_fields.length) {
+        pending = '待確認：' + o.missing_fields.join('、');
+      } else {
+        pending = '待處理圖片（原圖未核對）';
+      }
+      var conf = Math.round(o.confidence * 100);
+      return '<div class="rcard" data-id="' + esc(o.id) + '">' +
+        '<div class="rc-head"><span class="rc-id">' + esc(o.id) + ' · ' + esc(o.order_no) + '</span>' +
+        '<span class="src">' + esc(SRC_LABEL[o.source_type] || o.source_type) + '</span></div>' +
+        '<div class="conf">AI 信心度：<b>' + conf + '%</b> · ' + esc(o.shop_label) + '</div>' +
+        '<div class="pending">' + esc(pending) + '</div>' +
+        '<div class="row" style="font-size:13px;color:var(--muted)">工作項目：' + esc(o.work_item) + '</div>' +
+        '<div class="actions">' +
+        '<button class="rbtn ok" type="button">✔ 確認無誤</button>' +
+        '<button class="rbtn fix" type="button">↩ 誤判救返</button>' +
+        '</div>' +
+        '<div class="done-tag">已處理 ✓</div>' +
+        '</div>';
+    }).join('');
+    document.getElementById('review').innerHTML = html || '<p style="color:var(--muted)">暫無待覆核項目。</p>';
+  }
+
+  // 誤判快查互動（示範）
+  document.getElementById('review').addEventListener('click', function (e) {
+    var btn = e.target.closest('.rbtn');
+    if (!btn) { return; }
+    var card = btn.closest('.rcard');
+    if (card) { card.classList.add('done'); }
+  });
+
+  renderStats();
+  renderBoard();
+  renderReview();
+})();
+</script>
+</body>
+</html>

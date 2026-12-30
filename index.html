@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>守單科技｜香港中小企 WhatsApp 0 漏單 AI 進度看板（互動產品導讀）</title>
+  <style>
+    :root {
+      --bg: #070b14; --surface: #0f172a; --surface2: #162036; --border: #24334f;
+      --text: #f1f5f9; --muted: #94a3b8; --blue: #38bdf8; --indigo: #818cf8;
+      --green: #34d399; --amber: #fbbf24; --red: #f87171; --wa: #14532d; --wa-bubble: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #132242 0%, var(--bg) 52%);
+      color: var(--text); line-height: 1.6;
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 22px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 11, 20, 0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      display: grid; place-items: center; color: #07101f; font-weight: 900; font-size: 15px;
+    }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+    .nav-links a:hover { color: var(--text); }
+    @media (max-width: 760px) { .nav-links a.hide-sm { display: none; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      cursor: pointer; text-decoration: none; transition: all .18s ease;
+    }
+    .btn:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent; color: #fff; box-shadow: 0 8px 24px rgba(2, 132, 199, 0.32);
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+
+    /* Hero */
+    .hero { padding: 66px 0 46px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #7dd3fc;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4.4vw, 48px); font-weight: 900; line-height: 1.22;
+      letter-spacing: -0.6px; max-width: 900px; margin: 0 auto 16px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      font-size: 16.5px; color: var(--muted); max-width: 720px; margin: 0 auto 28px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 36px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; max-width: 880px; margin: 0 auto;
+    }
+    .hstat {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 16px;
+    }
+    .hstat b { display: block; font-size: 24px; color: var(--blue); }
+    .hstat span { font-size: 12.5px; color: var(--muted); }
+
+    section { padding: 54px 0; }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 30px; }
+    .sec-head h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .sec-head p { font-size: 14.5px; color: var(--muted); }
+
+    /* Interactive Simulator */
+    .sim-shell {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    .sim-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .industry-tabs, .step-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-btn {
+      background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .pill-btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--blue); color: #bae6fd; }
+    .step-btn {
+      background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all .18s ease;
+    }
+    .step-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .step-btn.done { border-color: var(--green); color: #6ee7b7; }
+
+    .sim-grid {
+      display: grid; grid-template-columns: 350px 1fr; gap: 18px; margin-top: 16px;
+    }
+    @media (max-width: 960px) { .sim-grid { grid-template-columns: 1fr; } }
+
+    .wa-phone {
+      background: #0b141a; border: 1px solid #233138; border-radius: 14px; overflow: hidden;
+      display: flex; flex-direction: column; min-height: 410px;
+    }
+    .wa-header {
+      background: #1f2c34; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 700;
+    }
+    .wa-body {
+      padding: 12px; display: flex; flex-direction: column; gap: 10px; flex: 1;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .bubble {
+      background: #202c33; border-radius: 10px; padding: 9px 11px; font-size: 12.5px;
+      max-width: 94%; border: 1px solid #2a3942; animation: popIn .25s ease;
+    }
+    .bubble.me { align-self: flex-end; background: #005c4b; border-color: #047857; }
+    .bubble .who { font-size: 11px; font-weight: 800; color: #38bdf8; margin-bottom: 3px; }
+    .bubble.me .who { color: #6ee7b7; }
+    .bubble .quote {
+      border-left: 3px solid #38bdf8; background: rgba(0,0,0,0.22);
+      padding: 4px 7px; border-radius: 4px; font-size: 11px; color: #cbd5e1; margin-bottom: 5px;
+    }
+    .img-mock {
+      background: #f8fafc; color: #0f172a; border-radius: 7px; padding: 8px 10px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; margin-bottom: 5px;
+      border-left: 4px solid #f59e0b;
+    }
+    @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .board-mock {
+      background: #0b101b; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .board-meta {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .badge-chip {
+      padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 11.5px;
+      background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .badge-chip.ai { background: rgba(251, 191, 36, 0.16); color: #fde68a; border-color: rgba(251, 191, 36, 0.45); }
+
+    .kanban-4 {
+      display: grid; grid-template-columns: repeat(4, minmax(135px, 1fr)); gap: 10px; flex: 1;
+    }
+    @media (max-width: 720px) { .kanban-4 { grid-template-columns: repeat(2, 1fr); } }
+    .kcol {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .kcol h4 { font-size: 11.5px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .kcard {
+      background: var(--surface2); border: 1.5px solid var(--blue); border-radius: 9px; padding: 9px;
+      font-size: 11.5px; box-shadow: 0 6px 18px rgba(56, 189, 248, 0.18); animation: popIn .28s ease;
+    }
+    .kcard.done { border-color: var(--green); box-shadow: 0 6px 18px rgba(52, 211, 153, 0.18); }
+    .kcard .kt { font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .kcard .km { color: #cbd5e1; font-size: 11px; line-height: 1.4; }
+    .ktodo {
+      margin-top: 6px; padding: 4px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
+      background: rgba(251, 191, 36, 0.15); color: #fde68a;
+    }
+    .ktodo.ok { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
+
+    .explain-bar {
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px; padding: 10px 13px; font-size: 13px; color: #e0f2fe;
+    }
+
+    /* Industry & Feature Cards */
+    .cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .fcard {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .fcard .ficon { font-size: 26px; margin-bottom: 10px; }
+    .fcard h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 6px; }
+    .fcard p { font-size: 13.5px; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .pcard {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+      display: flex; flex-direction: column;
+    }
+    .pcard.featured {
+      border-color: var(--blue); background: linear-gradient(180deg, #13223e, var(--surface));
+      box-shadow: 0 14px 40px rgba(2, 132, 199, 0.2);
+    }
+    .pcard .ptag {
+      align-self: flex-start; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; margin-bottom: 10px;
+    }
+    .pcard .price { font-size: 30px; font-weight: 900; margin: 8px 0 4px; }
+    .pcard .price span { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .pcard ul { list-style: none; margin: 16px 0 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .pcard li { font-size: 13.5px; color: #cbd5e1; }
+
+    /* FAQ */
+    .faq-list { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+    }
+    summary { font-weight: 700; font-size: 14.5px; cursor: pointer; }
+    details p { margin-top: 9px; font-size: 13.5px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 0; text-align: center;
+      font-size: 12.5px; color: var(--muted); margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-icon">守</div>
+        <span>守單科技 <span style="font-size:12px;color:var(--muted);font-weight:600;">· 中小企版</span></span>
+      </div>
+      <div class="nav-links">
+        <a href="#tour" class="hide-sm">互動導讀試玩</a>
+        <a href="#industries" class="hide-sm">適用行業</a>
+        <a href="#why" class="hide-sm">5重0漏單＋資安</a>
+        <a href="#pricing" class="hide-sm">收費方案</a>
+        <a href="#faq" class="hide-sm">常見問題</a>
+        <a href="demo.html" class="hide-sm">🖥️ 看板實景</a>
+        <a href="#tour" class="btn primary sm">▶ 立即試玩 5 步流程</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">🚀 專為香港中小企打造 · 唔使轉 App · 唔改員工習慣</div>
+      <h1>把你 10 個 WhatsApp 接單群組<br/>變成 <span>0 漏單可視化進度看板</span></h1>
+      <p class="lead">
+        漏一張單，你蝕幾多？蝕嘅唔止一單生意——仲有補救時間、客戶信任，同外勤白行一趟。
+        每天靠 WhatsApp Group 收手寫單、圖片單、PDF 再派師傅，同事抄單抄到眼花、老闆唔知邊張單未跟進？
+        <b>守單科技</b> 以「本機只讀小幫手」實時追蹤每張單由收單到完成 4 個步驟——<b>省下 90% AI 成本、資料唔經第三方中轉站！</b>
+      </p>
+      <div class="hero-cta">
+        <a href="#tour" class="btn primary">🎮 30 秒互動體驗（即試 4 步自動跳格）</a>
+        <a href="#pricing" class="btn">💰 查看中小企方案</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b>5 – 15 秒</b><span>群組發單／覆進度即時上看板</span></div>
+        <div class="hstat"><b>90% 零 Token</b><span>本地規則處理跟進，AI 費極低</span></div>
+        <div class="hstat"><b>5 重防漏鎖</b><span>斷網補拉＋10 秒快查救回誤判圖</span></div>
+        <div class="hstat"><b>100% 純只讀</b><span>唔變藍剔、唔自動覆客、憑證留本機</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Walkthrough Tour -->
+  <section id="tour">
+    <div class="container">
+      <div class="sec-head">
+        <h2>🎮 互動產品導讀：親手試一次「由收單到完成」</h2>
+        <p>先揀一個最似你公司嘅行業，再順次序撳 <b>Step 1 ➔ Step 5</b>，睇下系統點樣幫你自動更新看板同救回誤判圖！</p>
+      </div>
+
+      <div class="sim-shell">
+        <div class="sim-top">
+          <div class="industry-tabs" id="indTabs">
+            <button class="pill-btn active" onclick="setIndustry('install', this)">🔧 家居／冷氣／門鎖工程</button>
+            <button class="pill-btn" onclick="setIndustry('wholesale', this)">🏗️ 建材／五金批發送貨</button>
+            <button class="pill-btn" onclick="setIndustry('service', this)">🧹 清潔／搬運／上門維修</button>
+          </div>
+          <div class="step-pills" id="stepTabs">
+            <button class="step-btn active" onclick="goStep(1)">1️⃣ 群組收單圖</button>
+            <button class="step-btn" onclick="goStep(2)">2️⃣ 覆「已聯客」</button>
+            <button class="step-btn" onclick="goStep(3)">3️⃣ 派師傅單</button>
+            <button class="step-btn" onclick="goStep(4)">4️⃣ 覆「已安排」</button>
+            <button class="step-btn" onclick="goStep(5)">🛟 5. 10秒快查救單</button>
+          </div>
+        </div>
+
+        <div class="explain-bar" id="explainBar"></div>
+
+        <div class="sim-grid">
+          <!-- Left: Simulated WhatsApp -->
+          <div class="wa-phone">
+            <div class="wa-header">
+              <span id="waGroupTitle">📱 合作夥伴接單群組</span>
+              <span style="font-size:11px;color:#34d399;">● 只讀監聽中</span>
+            </div>
+            <div class="wa-body" id="waBody"></div>
+          </div>
+
+          <!-- Right: Simulated Live Kanban -->
+          <div class="board-mock">
+            <div class="board-meta">
+              <span><b>📊 守單科技 實時看板</b>（每 8 秒自動刷新）</span>
+              <span class="badge-chip" id="tokenBadge">⚡ 0 Token 本地規則</span>
+            </div>
+            <div class="kanban-4" id="kanbanMock"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 Target HK SME Industries -->
+  <section id="industries">
+    <div class="container">
+      <div class="sec-head">
+        <h2>🏢 邊類香港中小企用完最見效？</h2>
+        <p>只要你公司每日靠 WhatsApp 群組收單（圖片／手寫單／PDF）再安排人手跟進，唔使改行業習慣，套上去即刻用得。</p>
+      </div>
+      <div class="cards-3">
+        <div class="fcard"><div class="ficon">❄️</div><h3>冷氣／水電／門鎖工程</h3><p>接合作舖家或設計師群組發圖落單 ➔ CS 聯絡客人夾期 ➔ 師傅群出工單 ➔ 回覆舖家已安排。</p></div>
+        <div class="fcard"><div class="ficon">🧱</div><h3>建材／五金／傢俬批發</h3><p>地盤判頭日日影手寫料單發入群，自動抽齊貨品、數量、地盤地址與送貨日子，再追蹤車隊出車。</p></div>
+        <div class="fcard"><div class="ficon">🚚</div><h3>中小型物流／車隊派單</h3><p>收貨單截圖／PDF 自動入表，司機群組派車後 0 Token 自動更新配對，收工一鍵匯出對數 Excel。</p></div>
+        <div class="fcard"><div class="ficon">🧺</div><h3>清潔／除蟲／搬屋服務</h3><p>跟進報價確認 ➔ 客聯確定日期 ➔ 派外勤團隊 ➔ 完成回覆，超時未覆客紅燈自動提醒主管。</p></div>
+        <div class="fcard"><div class="ficon">🥗</div><h3>餐飲食材／凍肉批發</h3><p>晚間大量餐廳影手寫落貨紙，系統自動辨識潦草手寫並升級高精度模型複核，凌晨執貨 0 漏單。</p></div>
+        <div class="fcard"><div class="ficon">🖨️</div><h3>辦公設備／維修保養</h3><p>客人群組報修影機身編號，自動開工單追蹤技術員接單與到場時間，一目了然易管理。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Architecture & Security -->
+  <section id="why">
+    <div class="container">
+      <div class="sec-head">
+        <h2>🛡️ 點解中小企老闆放心用？（3 大核心護城河）</h2>
+        <p>唔係普通「將對話全部塞畀 AI」嘅玩具，而係專為香港實戰設計嘅低成本、高保密系統。</p>
+      </div>
+      <div class="cards-3">
+        <div class="fcard">
+          <div class="ficon">⚡</div>
+          <h3>90% 本地 0-Token 省費架構</h3>
+          <p>吹水訊息、回覆「已聯客／已安排」、師傅出單、產生 Excel 全部喺公司電腦本地用規則秒算，<b>零 AI 費用</b>；只有新單圖片先單張呼叫 AI，手寫潦草自動升最強模型複核。</p>
+        </div>
+        <div class="fcard">
+          <div class="ficon">🛟</div>
+          <h3>5 重 0-Miss 防漏保險</h3>
+          <p>斷網熄機重連自動補拉近 3 日訊息；先存硬碟後抽單防當機吞單；獨創<b>「已忽略圖片 10 秒快查區」</b>，萬一 AI 誤判任何一張單，收工一鍵救回！</p>
+        </div>
+        <div class="fcard">
+          <div class="ficon">🔒</div>
+          <h3>本機隔離＋企業保密合規</h3>
+          <p><b>零第三方中轉伺服器</b>！WhatsApp 憑證與客戶原圖鎖死喺公司電腦本機硬碟（不上公共雲端）、30 日自動清舊原圖符合香港 PDPO；AI 端只走企業付費零訓練條款。</p>
+        </div>
+        <div class="fcard">
+          <div class="ficon">🔗</div>
+          <h3>Google 生態無縫接入</h3>
+          <p>自動同步訂單去你哋<b>用緊嘅 Google Sheets／Calendar／Gmail</b>，老闆用返熟悉工具對數排期，唔使學新系統；AI 由 Google Gemini 驅動，順手接埋 Workspace 合規。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing">
+    <div class="container">
+      <div class="sec-head">
+        <h2>💰 透明收費：先診斷、後配置、再月費（3 層）</h2>
+        <p>唔係一嚟就簽月費。先做個 HK$1,800 流程檢查，指出你邊步最易漏，啱先再講配置同月費。</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="pcard">
+          <span class="ptag">第 1 層 · 一次性</span>
+          <h3>流程檢查（診斷）</h3>
+          <div class="price">HK$1,800 <span>起</span></div>
+          <ul>
+            <li>✅ 檢視你由接單到完成嘅流程</li>
+            <li>✅ 指出邊一步最易漏單 ＋ 影響</li>
+            <li>✅ 交一頁報告</li>
+            <li>✅ 唔啱用就停，無壓力</li>
+          </ul>
+          <a href="#tour" class="btn">先試玩互動導讀</a>
+        </div>
+
+        <div class="pcard featured">
+          <span class="ptag">第 2 層 · 一次性 · 客制化</span>
+          <h3>平台配置</h3>
+          <div class="price">客制化 <span>開工前書面確認</span></div>
+          <ul>
+            <li>✅ 按你公司流程客製化配置</li>
+            <li>✅ 揀行業模板 ＋ 自訂狀態關鍵字</li>
+            <li>✅ 掃 QR Code 登入 ＋ 揀監控群組</li>
+            <li>✅ 專人安裝 ＋ 上手教學</li>
+          </ul>
+          <a href="#tour" class="btn primary">預約 15 分鐘免費實機示範</a>
+        </div>
+
+        <div class="pcard">
+          <span class="ptag">第 3 層 · 持續月費</span>
+          <h3>月費（授權＋維護＋AI）</h3>
+          <div class="price">HK$480 <span>/ 月 起</span></div>
+          <ul>
+            <li>✅ 軟件授權 ＋ 持續更新</li>
+            <li>✅ 技術支援（WhatsApp 跟進）</li>
+            <li>✅ Pro 版包 AI 額度（免綁卡）</li>
+            <li>✅ 5 重防漏 ＋ 10 秒快查救回</li>
+          </ul>
+          <a href="#faq" class="btn">了解更多</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container">
+      <div class="sec-head">
+        <h2>❓ 中小企老闆最常問 5 條問題</h2>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>1. 會唔會令我部電話變晒「已讀藍剔」，或者自己亂覆客人？</summary>
+          <p>絕對唔會。系統從底層鎖死 <b>100% 純只讀模式</b>，完全冇寫入發送訊息同標記已讀指令，只靜靜地讀取授權白名單群組嘅訊息，完全唔影響同事照常覆客。</p>
+        </details>
+        <details>
+          <summary>2. 用後備 WhatsApp 連公司電腦，會有封號風險嗎？</summary>
+          <p>我哋會誠實同每位客戶講清楚：因為 Meta 官方 API 唔支援加入現有普通群組，任何監聽普通群嘅工具均屬非官方客戶端，理論上無法承諾 0% 風控。所以我哋採用三道護欄：① 必須使用獨立<b>後備副號</b>（絕不用主號）；② 100% 只讀唔群發唔自動覆客，大幅壓低風險；③ 內置後備副號快速切換 SOP。</p>
+        </details>
+        <details>
+          <summary>3. 客戶電話同住址會唔會被 AI 偷去訓練，或者經第三方平台外洩？</summary>
+          <p>唔經任何第三方 SaaS 中轉站，系統直接行喺你公司自己部電腦，WhatsApp 憑證與原圖強制隔離喺本機硬碟並設 30 日自動清舊原圖（符合香港 PDPO）。需要 AI 識別新單圖片時，只採用 <b>Google Paid Tier 商業合約（明文承諾零模型訓練、零人工審查）</b>。</p>
+        </details>
+        <details>
+          <summary>4. 同事唔熟電腦，裝起上嚟煩唔煩？</summary>
+          <p>商業版提供一鍵安裝包，唔使裝 Docker、唔使開黑窗打代碼。掃一次 QR Code ➔ 打勾揀邊幾個群組 ➔ 揀行業模板，5 分鐘就可以正式睇看板。</p>
+        </details>
+        <details>
+          <summary>5. 如果同事覆「已聯客／已安排」時唔記得引用原本張單點算？</summary>
+          <p>系統有 4 層配對機制（引用回覆 ➔ 單號 ➔ 8 位電話 ➔ 群內唯一待處理單），如果仲配對唔到，會強制彈喺看板底部嘅「⚠️ 未自動配對提醒區」，絕唔會靜靜雞吞走訊息。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      守單科技 — 香港中小企 WhatsApp 0 漏單 AI 進度看板（產品概念與互動導讀頁 · 所有示範資料均為虛擬脫敏範例）
+    </div>
+  </footer>
+
+  <script>
+    const SCENARIOS = {
+      install: {
+        partnerGroup: "🏪 合作門市 A × 工程安裝群",
+        techGroup: "🔧 陳師傅 外勤派工群",
+        shop: "合作門市 A",
+        orderNo: "SO-2026-8812",
+        contact: "黃先生",
+        phone: "91234567",
+        address: "沙田第一城 12 座 18 樓 B 室",
+        item: "1.5 匹變頻分體冷氣連標準安裝",
+        availDate: "28/12 上午",
+        tech: "陳師傅",
+        confirmTime: "28/12 10:30",
+        ignoredHint: "客人發來嘅冷氣窗台實拍相"
+      },
+      wholesale: {
+        partnerGroup: "🏗️ 旺角建材批發落貨群",
+        techGroup: "🚚 強哥車隊 送貨群",
+        shop: "順發建材行",
+        orderNo: "INV-66091",
+        contact: "張判頭",
+        phone: "62348899",
+        address: "啟德商業地盤 3 號卸貨區",
+        item: "英泥 40 包 ＋ 防水膠 12 桶（手寫單）",
+        availDate: "29/12 09:00",
+        tech: "強哥車隊",
+        confirmTime: "29/12 08:45 到場",
+        ignoredHint: "地盤卸貨區門口實況相"
+      },
+      service: {
+        partnerGroup: "🏠 物業代理轉介清潔群",
+        techGroup: "🧹 潔淨組 派更群",
+        shop: "安居物業轉介",
+        orderNo: "CL-261229",
+        contact: "林小姐",
+        phone: "55112233",
+        address: "將軍澳日出康城 5 期 2 座 22 樓 C 室",
+        item: "吉屋裝修後深層清潔（650 呎）",
+        availDate: "30/12 下午",
+        tech: "A 組清潔隊",
+        confirmTime: "30/12 14:00",
+        ignoredHint: "客廳裝修進度參考相"
+      }
+    };
+
+    let curInd = "install";
+    let curStep = 1;
+
+    function setIndustry(ind, btn) {
+      curInd = ind;
+      document.querySelectorAll("#indTabs .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSim();
+    }
+
+    function goStep(s) {
+      curStep = s;
+      document.querySelectorAll("#stepTabs .step-btn").forEach((b, idx) => {
+        b.classList.remove("active", "done");
+        if (idx + 1 === s) b.classList.add("active");
+        else if (idx + 1 < s && s <= 4) b.classList.add("done");
+      });
+      renderSim();
+    }
+
+    function renderSim() {
+      const sc = SCENARIOS[curInd];
+      const waTitle = document.getElementById("waGroupTitle");
+      const waBody = document.getElementById("waBody");
+      const badge = document.getElementById("tokenBadge");
+      const explain = document.getElementById("explainBar");
+      const km = document.getElementById("kanbanMock");
+
+      let msgs = [];
+      let cardCol = 1;
+      let todoText = "";
+      let isDone = false;
+
+      if (curStep === 1) {
+        waTitle.textContent = sc.partnerGroup;
+        badge.className = "badge-chip ai";
+        badge.textContent = "🤖 Step 1：單張 AI 抽 6 欄（手寫自動升 Pro）";
+        explain.innerHTML = "<b>Step 1（3–8 秒自動入庫）：</b>合作方喺群組發圖片／PDF／手寫單，系統先存本機硬碟防丟，再單張無狀態交 Gemini 抽齊 6 欄位上看板！";
+        msgs = [
+          `<div class="bubble"><div class="who">${sc.shop}</div><div class="img-mock">[訂單圖片 / 手寫單]<br/>單號：${sc.orderNo}<br/>客：${sc.contact} ${sc.phone}<br/>地址：${sc.address}<br/>項目：${sc.item}</div>呢張客想約 ${sc.availDate}，唔該跟進 🙏</div>`
+        ];
+        cardCol = 1;
+        todoText = "❗未完成：未覆「已聯客」➔ 未派師傅 ➔ 未覆「已安排」";
+      } else if (curStep === 2) {
+        waTitle.textContent = sc.partnerGroup;
+        badge.className = "badge-chip";
+        badge.textContent = "⚡ Step 2：0 Token · 1 秒自動跳格！";
+        explain.innerHTML = "<b>Step 2（0 Token 零 AI 費）：</b>同事長按原單按「回覆」打 3 個字「已聯客」，系統憑 WhatsApp 引用 ID <b>1 秒內</b>自動把卡片由第 1 欄移去第 2 欄！";
+        msgs = [
+          `<div class="bubble"><div class="who">${sc.shop}</div>[訂單圖] ${sc.orderNo} · ${sc.contact} ${sc.phone}</div>`,
+          `<div class="bubble me"><div class="who">我方 CS 同事</div><div class="quote">回覆 ${sc.shop}：[訂單圖] ${sc.orderNo}</div>已聯客，同客夾緊時間</div>`
+        ];
+        cardCol = 2;
+        todoText = "❗未完成：未喺師傅群出工單 ➔ 未覆「已安排」";
+      } else if (curStep === 3) {
+        waTitle.textContent = sc.techGroup;
+        badge.className = "badge-chip";
+        badge.textContent = "⚡ Step 3：0 Token · 靠 8 位電話自動掛鉤！";
+        explain.innerHTML = "<b>Step 3（0 Token 跨群掛鉤）：</b>同事去師傅／車隊群出工單，系統自動抽取 8 位電話 <code>${sc.phone}</code> 掛鉤原單，自動填寫負責師傅「${sc.tech}」同落實時間！";
+        msgs = [
+          `<div class="bubble me"><div class="who">我方派單同事</div>【派工單】<br/>時間：${sc.confirmTime}<br/>客：${sc.contact} ${sc.phone}<br/>地址：${sc.address}<br/>項目：${sc.item}</div>`
+        ];
+        cardCol = 3;
+        todoText = "❗仲爭最後 1 步：未返舖家群覆「已安排」！（>1h 會彈紅燈）";
+      } else if (curStep === 4) {
+        waTitle.textContent = sc.partnerGroup;
+        badge.className = "badge-chip";
+        badge.textContent = "⚡ Step 4：0 Token · 4 步閉環＋自動匯出 Excel！";
+        explain.innerHTML = "<b>Step 4（0 Token 完成閉環）：</b>同事返去舖家群引用回覆「已安排」，看板即刻變綠完成，並以 <b>0 Token</b> 自動更新本機 Excel (CSV) 供隨時下載對數！";
+        msgs = [
+          `<div class="bubble me"><div class="who">我方 CS 同事</div><div class="quote">回覆 ${sc.shop}：[訂單圖] ${sc.orderNo}</div>已安排 ${sc.confirmTime} ✅</div>`
+        ];
+        cardCol = 4;
+        todoText = "✅ 4 步全部完成（0 漏單閉環）";
+        isDone = true;
+      } else {
+        waTitle.textContent = sc.partnerGroup;
+        badge.className = "badge-chip ai";
+        badge.textContent = "🛟 保險 3：10 秒快查區（防 AI 誤判任何單）";
+        explain.innerHTML = "<b>獨創「已忽略圖片 10 秒快查區」：</b>AI 判定為現場環境相／非訂單嘅圖片唔會靜靜雞消失，保留 3 日縮圖；收工掃 10 秒，見誤判一撳「救返變新單」即用最強 Pro 重抽！";
+        msgs = [
+          `<div class="bubble"><div class="who">${sc.shop}</div><div class="img-mock" style="border-left-color:#94a3b8;">[現場圖片] ${sc.ignoredHint}</div>俾師傅睇下現場位先</div>`
+        ];
+      }
+
+      waBody.innerHTML = msgs.join("");
+
+      if (curStep === 5) {
+        km.innerHTML = `
+          <div style="grid-column:1/-1;background:var(--surface);border:1px solid rgba(248,113,113,.45);border-radius:11px;padding:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:13px;font-weight:800;color:#fecaca;margin-bottom:4px;">🗑️ 已忽略圖片 10 秒快查區（保留 3 日防 AI 誤判）</div>
+              <div style="font-size:12px;color:#cbd5e1;">來源：<b>${sc.shop}</b> ｜ 內容：${sc.ignoredHint}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">🤖 AI 判定理由：現場環境實拍相，並非新落單。如果其實係怪手寫單，按右掣即刻救返！</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn sm" style="background:rgba(248,113,113,.18);border-color:#f87171;color:#fecaca;" onclick="goStep(1)">🛟 誤判！一鍵救返變新單</button>
+              <button class="btn sm" onclick="goStep(4)">✓ 確認非訂單</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const cardHtml = `
+        <div class="kcard ${isDone ? 'done' : ''}">
+          <div class="kt">${sc.shop} · ${sc.orderNo}</div>
+          <div class="km"><b>${sc.contact}</b> · ${sc.phone}<br/>${sc.address}<br/>📦 ${sc.item}</div>
+          ${curStep >= 3 ? `<div class="km" style="color:#c4b5fd;margin-top:4px;">🔧 <b>${sc.tech}</b> (${sc.confirmTime})</div>` : ''}
+          <div class="ktodo ${isDone ? 'ok' : ''}">${todoText}</div>
+        </div>
+      `;
+
+      const cols = [
+        { idx: 1, title: "🆕 1. 待聯客", color: "#fbbf24" },
+        { idx: 2, title: "📞 2. 已聯客", color: "#38bdf8" },
+        { idx: 3, title: "🔧 3. 已派師傅", color: "#a78bfa" },
+        { idx: 4, title: "✅ 4. 已安排", color: "#34d399" }
+      ];
+      km.innerHTML = cols.map(c => `
+        <div class="kcol">
+          <h4 style="color:${c.color}">${c.title} (${c.idx === cardCol ? 1 : 0})</h4>
+          ${c.idx === cardCol ? cardHtml : '<div style="font-size:11px;color:#475569;text-align:center;padding:28px 4px;">—</div>'}
+        </div>
+      `).join("");
+    }
+
+    renderSim();
+  </script>
+</body>
+</html>
